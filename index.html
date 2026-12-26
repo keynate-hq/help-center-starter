@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Help Center — Help Center Starter</title>
+<meta name="description" content="A dependency-free, accessible help center starter.">
+<style>
+:root{--bg:#f8fafc;--fg:#17233b;--muted:#5b6b82;--accent:#2563eb;--card:#fff;--border:#dbe4f0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--fg);line-height:1.6}
+header{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;padding:3.5rem 1rem;text-align:center}
+header div,main,footer{max-width:960px;margin:0 auto}main,footer{padding:1.5rem 1rem}h1{margin:.2em 0;font-size:clamp(2rem,5vw,3rem)}
+input{width:min(640px,100%);padding:.9rem 1.2rem;border:0;border-radius:999px;font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;margin:1.5rem 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.card:hover{border-color:var(--accent)}.muted{color:var(--muted)}a{color:var(--accent)}
+button{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--accent)}article.reader{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:2rem}
+footer{color:var(--muted);text-align:center}
+</style></head><body>
+<header><div><p>HELP CENTER STARTER</p><h1>How can we help?</h1><p><label class="muted" for="q" style="color:#dbeafe">Search help articles</label><br><input id="q" type="search" placeholder="Try &quot;password&quot; or &quot;billing&quot;"></p></div></header>
+<main>
+<p id="count" class="muted" aria-live="polite"></p>
+<section id="cats" class="grid" aria-label="Categories"></section>
+<section id="list"></section>
+<article id="reader" class="reader" hidden></article>
+<section class="card" style="cursor:default"><h2>Still need help?</h2><p class="muted">Replace this with your real support channels.</p><p><a href="mailto:support@example.com">Email support</a> · <a href="#">Start a chat</a></p></section>
+</main><footer>Built with help-center-starter.</footer>
+<script>
+const ARTICLES=[
+{title:"Create your first workspace",category:"Getting started",summary:"Set up a workspace and invite your team in a few minutes.",body:["After signing up, choose Create workspace and give it a name your team will recognize.","Invite teammates by email. They will receive a link that expires in seven days; you can resend it from Settings → Members."]},
+{title:"Reset your password",category:"Account",summary:"Recover access if you forgot your password.",body:["Go to the sign-in page and choose Forgot password. We email you a reset link that works for one hour.","If the email does not arrive, check spam, then confirm you used the same address you signed up with."]},
+{title:"Update your billing details",category:"Billing",summary:"Change your card, billing email, or tax information.",body:["Open Settings → Billing to update your payment method. Changes apply to the next invoice.","Invoices are emailed to the billing contact and are also available as PDFs on the same page."]},
+{title:"Why is my page not loading?",category:"Troubleshooting",summary:"Quick checks for blank pages and loading spinners.",body:["Hard-refresh the page, then try a private window to rule out extensions.","If it still fails, note the exact time and any error message, and contact support with those details."]},
+{title:"Invite and remove team members",category:"Account",summary:"Manage who can access your workspace.",body:["Admins can invite members from Settings → Members and choose a role for each person.","Removing a member immediately revokes their access; content they created stays in the workspace."]},
+{title:"Keyboard shortcuts",category:"Getting started",summary:"Move faster with the keyboard.",body:["Press ? anywhere to see all shortcuts. Common ones: / to search, g then h to go home, and Esc to close dialogs."]}];
+const $=id=>document.getElementById(id);let cat="All";
+const cats=["All",...new Set(ARTICLES.map(a=>a.category))];
+$("cats").innerHTML=cats.map(c=>`<button class="card" data-cat="${c}" aria-pressed="${c===cat}"><strong>${c}</strong><br><span class="muted">${c==="All"?ARTICLES.length:ARTICLES.filter(a=>a.category===c).length} article(s)</span></button>`).join("");
+document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+function render(){$("reader").hidden=true;$("list").hidden=false;const q=$("q").value.toLowerCase();
+const items=ARTICLES.filter(a=>(cat==="All"||a.category===cat)&&(a.title+a.summary+a.body.join(" ")).toLowerCase().includes(q));
+$("count").textContent=`${items.length} article(s)`;
+$("list").innerHTML=items.length?items.map(a=>`<p><button class="card" data-title="${a.title}"><strong>${a.title}</strong><br><span class="muted">${a.category} — ${a.summary}</span></button></p>`).join(""):"<p>No articles match. Try different words, or contact support below.</p>";
+document.querySelectorAll("[data-title]").forEach(b=>b.onclick=()=>open(ARTICLES.find(a=>a.title===b.dataset.title)))}
+function open(a){$("list").hidden=true;const r=$("reader");r.hidden=false;
+r.innerHTML=`<button class="ghost" id="back">← All articles</button><p class="muted">${a.category}</p><h2>${a.title}</h2>`+a.body.map(p=>`<p>${p}</p>`).join("")+`<hr><p>Was this helpful? <button id="yes">Yes</button> <button class="ghost" id="no">No</button></p><p id="thanks" class="muted" aria-live="polite"></p>`;
+$("back").onclick=render;
+const done=v=>{$("thanks").textContent=v?"Thanks for your feedback!":"Thanks — we will use this to improve the article.";localStorage.setItem("feedback:"+a.title,v?"yes":"no")};
+$("yes").onclick=()=>done(true);$("no").onclick=()=>done(false);window.scrollTo(0,0)}
+$("q").addEventListener("input",render);render();
+</script></body></html>
